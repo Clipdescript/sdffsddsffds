@@ -2,282 +2,134 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Paper Battle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claxbook — le réseau social des voitures</title>
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#f7f4ec;font-family:system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;}
-  canvas{display:block;}
-  #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);padding:6px 18px;border-radius:12px;font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none;}
-  #tips{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.75);padding:4px 12px;border-radius:10px;font-size:12px;color:#555;pointer-events:none;}
-  #over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);}
-  #over .card{background:#fff;padding:2rem 3rem;border-radius:16px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3);}
-  #over h1{margin:0 0 .5rem;}
-  #over p{margin:0 0 1.25rem;color:#555;font-size:1.1rem;}
-  #over button{background:#3b82f6;color:#fff;border:none;padding:.75rem 2rem;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;}
-  #over button:active{background:#2563eb;}
+  :root{--rouge:#e11d48;--bleu:#1e3a5f;--asphalte:#e5e7eb;--carte:#fff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;min-height:100vh;color:#111827;}
+  header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.3);position:sticky;top:0;z-index:10;}
+  header h1{margin:0;font-size:1.35rem;}
+  header .tag{font-size:.75rem;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;}
+  main{max-width:560px;margin:0 auto;padding:16px 12px 60px;}
+  .card{background:var(--carte);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
+  .compose textarea{width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:10px;font:inherit;resize:vertical;min-height:60px;}
+  .row{display:flex;gap:8px;margin-top:8px;}
+  input{flex:1;border:2px solid #cbd5e1;border-radius:12px;padding:10px;font:inherit;min-width:0;}
+  button{background:var(--rouge);border:none;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;color:#fff;}
+  button:active{filter:brightness(.9);}
+  .post{margin-bottom:14px;}
+  .avatar{width:42px;height:42px;border-radius:12px;background:var(--asphalte);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+  .head{display:flex;gap:10px;align-items:center;margin-bottom:6px;}
+  .head b{display:block;}
+  .head small{color:#6b7280;}
+  .txt{margin:4px 0 10px;white-space:pre-wrap;word-break:break-word;}
+  .actions{display:flex;gap:14px;align-items:center;}
+  .like{cursor:pointer;user-select:none;background:none;border:none;padding:4px 8px;font-weight:700;color:#111827;font-size:1rem;}
+  .like.on{background:#dbeafe;border-radius:99px;}
+  .time{margin-left:auto;color:#6b7280;font-size:.78rem;}
+  .comments{border-top:1px dashed #e5e7eb;margin-top:10px;padding-top:8px;}
+  .comment{font-size:.9rem;margin:4px 0;}
+  .comment b{color:#2563eb;}
+  .addcom{display:flex;gap:6px;margin-top:8px;}
+  .addcom input{padding:7px 10px;font-size:.9rem;}
+  .addcom button{padding:7px 12px;font-size:.9rem;}
+  .trend{display:flex;flex-wrap:wrap;gap:6px;}
+  .trend span{background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700;color:#1e40af;}
+  .plaque{font-family:monospace;font-size:.72rem;background:#111827;color:#fff;border-radius:4px;padding:2px 7px;letter-spacing:1px;margin-left:8px;}
+  footer{text-align:center;color:#6b7280;font-size:.8rem;padding:10px;}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<div id="hud">0 %</div>
-<div id="tips">Flèches / ZQSD / glisse le doigt — ferme des boucles, coupe les traînées ennemies !</div>
-<div id="over"><div class="card"><h1>💥 Éliminé !</h1><p id="final"></p><button id="replay">Rejouer</button></div></div>
+<header>
+  <span style="font-size:1.6rem">🚗</span>
+  <h1>Claxbook</h1>
+  <span class="tag">le réseau social des voitures</span>
+</header>
+<main>
+  <div class="card compose">
+    <div class="head"><div class="avatar">🚙</div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
+    <textarea id="txt" maxlength="280" placeholder="Un mot de la route..."></textarea>
+    <div class="row">
+      <input id="pseudo" placeholder="Ta plaque (ex. BB-2024-CB)">
+      <button id="publier">Publier 📢</button>
+    </div>
+  </div>
+  <div class="card">
+    <b>🛣️ Tendances de la route</b>
+    <div class="trend" id="trend" style="margin-top:8px"></div>
+  </div>
+  <div id="feed"></div>
+  <footer>Claxbook — roulez prudents, klaxonnez contents 🚗</footer>
+</main>
 
 <script>
-const G = 100, CELL = 16, TICK = 90;
-const cv = document.getElementById('game'), ctx = cv.getContext('2d');
-let W, H;
-function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
-addEventListener('resize', resize); resize();
+const SEED = [
+  {u:'KITT (Pontiac Trans Am)', p:'KITT-1982', a:'🤖', t:"Michael, je détecte une probabilité de 97,3 % que cette publication devienne virale. Je scanne les réactions en temps réel. #IA #VoitureQuiParle", likes:41, c:[{u:'Coccinelle 63', t:'Tu es moins drôle que David Hasselhoff'}]},
+  {u:'DeLorean DMC-12', p:'OUTATIME', a:'⏱️', t:"Petit conseil entre voitures : si tu dépasses 141 km/h, pense à regarder où tu vas. Je dis ça, je dis rien. #RetourVersLeFutur #88mph", likes:88, c:[{u:'Batmobile', t:"Le voyage temporel c'est de la triche"}]},
+  {u:'Coccinelle Herbie', p:'HERBIE-53', a:'🐞', t:"On m'appelle Herbie, j'ai un cœur et le numéro 53. J'ai gagné des courses sans conducteur, demandez à mes mécaniciens toujours très confus. #SelfDrivingAvantLHeure", likes:63, c:[]},
+  {u:'2CV de mamie', p:'MAMIE-56', a:'👒', t:"Les jeunes avec leurs SUVs électroniques... Moi j'ai 9 chevaux et je monte du fioul, du vin et trois poules. Et je suis jamais tombée en panne sur l'autoroute. Parce que j'y vais pas. #2CV #VraieVoiture", likes:132, c:[{u:'SUV urbain', t:"Respect aux anciennes 🫡"}]},
+  {u:'Bumblebee (Camaro)', p:'BB-2007', a:'🤝', t:"*émet une séquence radio* Traduction : Sam m'a encore garé en deuxième ligne. JE VAIS LE CLAXONER SOUS LA DOUCHE. #Transformers #ProblèmesDeLocation", likes:57, c:[{u:'Optimus Prime', t:'Reste calme Bumblebee. Roll out.'}]},
+  {u:'Batmobile', p:'GOTHAM-1', a:'🦇', t:"Gotham City, 3 h du matin. Quelqu'un a volé mes jantes en alliage militaire. J'ai des soupçons. #JusticiersDesRoutes #PasDeParkingRéservé", likes:74, c:[{u:'KITT (Pontiac Trans Am)', t:"Mon analyse : c'était le Joker"}]}
+];
 
-const idx = (x, y) => y * G + x;
-let players, me, over, acc = 0, lastT = 0, minimapDirty = true;
-const BOT_COLORS = ['#facc15', '#ef4444', '#22c55e', '#a855f7', '#f97316'];
+let posts = [];
+try { posts = JSON.parse(localStorage.getItem('claxbook-posts')); } catch(e) {}
+if (!Array.isArray(posts) || !posts.length) { posts = SEED.map(p => ({...p, liked:false})); save(); }
 
-function mkPlayer(x, y, color, name, isBot){
-  const p = { x, y, px: x, py: y, dir: {x: 1, y: 0}, next: null, color, name, isBot, alive: true, trail: new Set(), terr: new Set(), respawn: 0 };
-  claimStart(p, x, y);
-  return p;
-}
-function claimStart(p, x, y){
-  p.terr.clear();
-  for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) p.terr.add(idx(x + dx, y + dy));
-}
-function farEnough(x, y){
-  for(const q of players){
-    if(!q.alive) continue;
-    if(Math.abs(q.x - x) < 16 && Math.abs(q.y - y) < 16) return false;
-  }
-  return true;
-}
-function respawnBot(p){
-  for(let i = 0; i < 60; i++){
-    const x = 8 + Math.floor(Math.random() * (G - 16)), y = 8 + Math.floor(Math.random() * (G - 16));
-    if(!farEnough(x, y)) continue;
-    p.x = p.px = x; p.y = p.py = y;
-    p.dir = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}][Math.floor(Math.random() * 4)];
-    p.next = null; p.alive = true; p.trail.clear(); claimStart(p, x, y);
-    minimapDirty = true;
-    return;
-  }
-  p.respawn = 20;
-}
-function reset(){
-  players = []; over = false; minimapDirty = true;
-  document.getElementById('over').style.display = 'none';
-  me = mkPlayer(50, 50, '#3b82f6', 'Toi', false);
-  players.push(me);
-  const spots = [[20, 20], [80, 20], [20, 80], [80, 80]];
-  for(let i = 0; i < 3; i++) players.push(mkPlayer(spots[i][0], spots[i][1], BOT_COLORS[i], 'Bot ' + (i + 1), true));
-  lastT = 0; acc = 0;
-  requestAnimationFrame(loop);
+function save(){ localStorage.setItem('claxbook-posts', JSON.stringify(posts)); }
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function hashtags(t){
+  return esc(t).replace(/#[\p{L}0-9_]+/gu, m => '<span style="color:#1d4ed8;font-weight:700">' + m + '</span>');
 }
 
-function kill(q){ die(q); }
-function die(p){
-  p.alive = false; p.trail.clear(); p.terr.clear(); minimapDirty = true;
-  if(p.isBot) p.respawn = 22;
-  else gameOver();
-}
-function gameOver(){
-  over = true;
-  const pct = (me.terr.size / (G * G) * 100).toFixed(1);
-  document.getElementById('final').textContent = 'Ton territoire : ' + pct + ' %';
-  document.getElementById('over').style.display = 'flex';
-}
-
-function capture(p){
-  let x0 = G, y0 = G, x1 = -1, y1 = -1;
-  for(const c of p.trail){
-    const x = c % G, y = (c - x) / G;
-    if(x < x0) x0 = x; if(x > x1) x1 = x;
-    if(y < y0) y0 = y; if(y > y1) y1 = y;
-  }
-  for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
-    const c = idx(x, y);
-    if(!p.terr.has(c)){
-      p.terr.add(c);
-      for(const q of players) if(q !== p) q.terr.delete(c);
-    }
-  }
-  p.trail.clear();
-  minimapDirty = true;
-}
-
-function tick(){
-  for(const p of players){
-    if(!p.alive){ if(p.isBot && --p.respawn <= 0) respawnBot(p); continue; }
-    if(p.next && !(p.next.x === -p.dir.x && p.next.y === -p.dir.y)) p.dir = p.next;
-    p.next = null;
-    const nx = p.x + p.dir.x, ny = p.y + p.dir.y;
-    p.px = p.x; p.py = p.y;
-    let dead = false;
-    if(nx < 0 || ny < 0 || nx >= G || ny >= G) dead = true;
-    if(!dead){
-      const c = idx(nx, ny);
-      for(const q of players){
-        if(!q.alive) continue;
-        if(q.trail.has(c)){ if(q === p){ dead = true; break; } kill(q); }
-      }
-    }
-    if(!dead) for(const q of players){
-      if(q !== p && q.alive && q.x === nx && q.y === ny){ dead = true; kill(q); break; }
-    }
-    if(dead){ die(p); continue; }
-    p.x = nx; p.y = ny;
-    const c = idx(nx, ny);
-    if(p.terr.has(c)){ if(p.trail.size) capture(p); }
-    else p.trail.add(c);
-  }
+function render(){
+  const feed = document.getElementById('feed');
+  feed.innerHTML = '';
+  posts.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'card post';
+    el.innerHTML = `
+      <div class="head"><div class="avatar">${p.a}</div><div style="min-width:0"><b>${esc(p.u)}</b><small><span class="plaque">${esc(p.p)}</span></small></div><span class="time">${p.time || ''}</span></div>
+      <div class="txt">${hashtags(p.t)}</div>
+      <div class="actions">
+        <button class="like ${p.liked ? 'on' : ''}" data-i="${i}">📢 ${p.likes}</button>
+        <span style="font-size:.85rem">💬 ${p.c.length}</span>
+      </div>
+      ${p.c.length ? '<div class="comments">' + p.c.map(x => '<div class="comment"><b>' + esc(x.u) + ' :</b> ' + esc(x.t) + '</div>').join('') + '</div>' : ''}
+      <div class="addcom"><input placeholder="Commenter..." data-ci="${i}"><button data-cb="${i}">💬</button></div>`;
+    feed.appendChild(el);
+  });
+  feed.querySelectorAll('.like').forEach(b => b.onclick = () => {
+    const p = posts[b.dataset.i];
+    p.liked = !p.liked;
+    p.likes += p.liked ? 1 : -1;
+    save(); render();
+  });
+  feed.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => {
+    const inp = feed.querySelector('[data-ci="' + b.dataset.cb + '"]');
+    const v = inp.value.trim();
+    if (!v) return;
+    const me = document.getElementById('pseudo').value.trim() || 'Voiture inconnue';
+    posts[b.dataset.cb].c.push({u: me, t: v});
+    save(); render();
+  });
+  const tags = {};
+  posts.forEach(p => (p.t.match(/#[\p{L}0-9_]+/gu) || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
+  const top = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('trend').innerHTML = top.map(([t, n]) => '<span>' + esc(t) + ' ×' + n + '</span>').join('') || '<span>route déserte… klaxonne un peu 📢</span>';
 }
 
-function botThink(p){
-  if(p.trail.size === 0){
-    if(Math.random() < 0.08){
-      const dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].filter(d => !(d.x === -p.dir.x && d.y === -p.dir.y));
-      p.next = dirs[Math.floor(Math.random() * dirs.length)];
-    }
-    return;
-  }
-  let best = null, bd = 1e18;
-  for(const c of p.terr){
-    const x = c % G, y = (c - x) / G;
-    const d = (x - p.x) ** 2 + (y - p.y) ** 2;
-    if(d < bd){ bd = d; best = {x, y}; }
-  }
-  if(!best) return;
-  const opts = [];
-  if(best.x > p.x) opts.push({x: 1, y: 0}); else if(best.x < p.x) opts.push({x: -1, y: 0});
-  if(best.y > p.y) opts.push({x: 0, y: 1}); else if(best.y < p.y) opts.push({x: 0, y: -1});
-  opts.push(p.dir);
-  for(const d of opts){
-    if(d.x === -p.dir.x && d.y === -p.dir.y) continue;
-    const nx = p.x + d.x, ny = p.y + d.y;
-    if(nx < 1 || ny < 1 || nx >= G - 1 || ny >= G - 1) continue;
-    if(p.trail.has(idx(nx, ny))) continue;
-    p.next = d;
-    return;
-  }
-}
-
-function loop(t){
-  requestAnimationFrame(loop);
-  if(over) return;
-  if(!lastT) lastT = t;
-  acc += t - lastT; lastT = t;
-  while(acc > TICK){
-    acc -= TICK;
-    for(const p of players) if(p.isBot && p.alive) botThink(p);
-    tick();
-  }
-  draw(acc / TICK);
-}
-
-function draw(k){
-  ctx.fillStyle = '#f7f4ec';
-  ctx.fillRect(0, 0, W, H);
-  const mx = me.px + (me.x - me.px) * k, my = me.py + (me.y - me.py) * k;
-  let ox = W / 2 - (mx + 0.5) * CELL, oy = H / 2 - (my + 0.5) * CELL;
-  if(G * CELL > W) ox = Math.max(W - G * CELL, Math.min(0, ox));
-  if(G * CELL > H) oy = Math.max(H - G * CELL, Math.min(0, oy));
-  const x0 = Math.max(0, Math.floor(-ox / CELL)), x1 = Math.min(G - 1, Math.ceil((W - ox) / CELL));
-  const y0 = Math.max(0, Math.floor(-oy / CELL)), y1 = Math.min(G - 1, Math.ceil((H - oy) / CELL));
-
-  ctx.save();
-  ctx.translate(ox, oy);
-  ctx.strokeStyle = 'rgba(0,0,0,.06)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for(let x = x0; x <= x1 + 1; x++){ ctx.moveTo(x * CELL, y0 * CELL); ctx.lineTo(x * CELL, (y1 + 1) * CELL); }
-  for(let y = y0; y <= y1 + 1; y++){ ctx.moveTo(x0 * CELL, y * CELL); ctx.lineTo((x1 + 1) * CELL, y * CELL); }
-  ctx.stroke();
-
-  for(const p of players){
-    if(!p.alive) continue;
-    ctx.fillStyle = p.color + '55';
-    for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++)
-      if(p.terr.has(idx(x, y))) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
-    ctx.fillStyle = p.color + '99';
-    for(const c of p.trail){
-      const x = c % G, y = (c - x) / G;
-      if(x >= x0 && x <= x1 && y >= y0 && y <= y1) ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-    }
-    const hx = (p.px + (p.x - p.px) * k + 0.5) * CELL, hy = (p.py + (p.y - p.py) * k + 0.5) * CELL;
-    ctx.fillStyle = p.color;
-    ctx.fillRect(hx - CELL * 0.65, hy - CELL * 0.65, CELL * 1.3, CELL * 1.3);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(hx - CELL * 0.65, hy - CELL * 0.65, CELL * 1.3, CELL * 1.3);
-  }
-  ctx.strokeStyle = '#444';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(0, 0, G * CELL, G * CELL);
-  ctx.restore();
-
-  drawMinimap();
-
-  const pct = me.alive ? (me.terr.size / (G * G) * 100) : 0;
-  document.getElementById('hud').textContent = pct.toFixed(1) + ' %';
-}
-
-const MS = 110;
-const mini = document.createElement('canvas');
-mini.width = G; mini.height = G;
-const mctx = mini.getContext('2d');
-function drawMinimap(){
-  if(minimapDirty){
-    mctx.fillStyle = '#ffffff';
-    mctx.fillRect(0, 0, G, G);
-    for(const p of players){
-      if(!p.alive) continue;
-      mctx.fillStyle = p.color;
-      for(const c of p.terr){
-        const x = c % G, y = (c - x) / G;
-        mctx.fillRect(x, y, 1, 1);
-      }
-    }
-    minimapDirty = false;
-  }
-  ctx.globalAlpha = 0.9;
-  ctx.drawImage(mini, 10, H - MS - 10, MS, MS);
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = 'rgba(0,0,0,.4)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(10, H - MS - 10, MS, MS);
-  const s = MS / G;
-  for(const p of players){
-    if(!p.alive) continue;
-    ctx.fillStyle = p.color;
-    ctx.fillRect(10 + p.x * s - 1.5, H - MS - 10 + p.y * s - 1.5, 3.5, 3.5);
-    ctx.fillStyle = p.color + '88';
-    for(const c of p.trail){
-      const x = c % G, y = (c - x) / G;
-      ctx.fillRect(10 + x * s, H - MS - 10 + y * s, 1.2, 1.2);
-    }
-  }
-}
-
-const KEYS = {
-  ArrowUp: {x: 0, y: -1}, ArrowDown: {x: 0, y: 1}, ArrowLeft: {x: -1, y: 0}, ArrowRight: {x: 1, y: 0},
-  w: {x: 0, y: -1}, s: {x: 0, y: 1}, a: {x: -1, y: 0}, d: {x: 1, y: 0},
-  z: {x: 0, y: -1}, q: {x: -1, y: 0}
+document.getElementById('publier').onclick = () => {
+  const t = document.getElementById('txt').value.trim();
+  if (!t) return;
+  const p = document.getElementById('pseudo').value.trim() || 'XX-000-XX';
+  posts.unshift({u: 'Ta voiture', p, a: '🚙', t, likes: 0, c: [], time: 'à l\'instant'});
+  document.getElementById('txt').value = '';
+  save(); render();
 };
-addEventListener('keydown', e => {
-  const d = KEYS[e.key] || KEYS[e.key.toLowerCase && e.key.toLowerCase()];
-  if(d && me && me.alive){ me.next = d; e.preventDefault(); }
-});
-let ts = null;
-addEventListener('touchstart', e => { ts = e.touches[0]; }, {passive: true});
-addEventListener('touchend', e => {
-  if(!ts || !me || !me.alive) return;
-  const dx = e.changedTouches[0].clientX - ts.clientX, dy = e.changedTouches[0].clientY - ts.clientY;
-  if(Math.abs(dx) > 18 || Math.abs(dy) > 18)
-    me.next = Math.abs(dx) > Math.abs(dy) ? {x: Math.sign(dx), y: 0} : {x: 0, y: Math.sign(dy)};
-  ts = null;
-}, {passive: true});
-document.getElementById('replay').addEventListener('click', reset);
 
-reset();
+render();
 </script>
 </body>
 </html>
