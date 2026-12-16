@@ -1,52 +1,283 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fond aléatoire</title>
-  <style>
-    html, body {
-      margin: 0;
-      height: 100%;
-      transition: background-color 0.5s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: system-ui, sans-serif;
-    }
-    .card {
-      background: rgba(255, 255, 255, 0.85);
-      padding: 2rem 3rem;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-      text-align: center;
-      cursor: pointer;
-      user-select: none;
-    }
-    h1 { margin: 0 0 0.5rem; }
-    p { margin: 0; color: #555; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Paper Battle</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#f7f4ec;font-family:system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;}
+  canvas{display:block;}
+  #hud{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);padding:6px 18px;border-radius:12px;font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:none;}
+  #tips{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.75);padding:4px 12px;border-radius:10px;font-size:12px;color:#555;pointer-events:none;}
+  #over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);}
+  #over .card{background:#fff;padding:2rem 3rem;border-radius:16px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.3);}
+  #over h1{margin:0 0 .5rem;}
+  #over p{margin:0 0 1.25rem;color:#555;font-size:1.1rem;}
+  #over button{background:#3b82f6;color:#fff;border:none;padding:.75rem 2rem;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;}
+  #over button:active{background:#2563eb;}
+</style>
 </head>
 <body>
-  <div class="card" id="card">
-    <h1>Fond aléatoire 🎨</h1>
-    <p>Cliquez pour changer la couleur</p>
-  </div>
+<canvas id="game"></canvas>
+<div id="hud">0 %</div>
+<div id="tips">Flèches / ZQSD / glisse le doigt — ferme des boucles pour conquérir !</div>
+<div id="over"><div class="card"><h1>💥 Éliminé !</h1><p id="final"></p><button id="replay">Rejouer</button></div></div>
 
-  <script>
-    const couleurs = [
-      { nom: 'bleu', valeur: '#3b82f6' },
-      { nom: 'jaune', valeur: '#facc15' }
-    ];
+<script>
+const G = 100, CELL = 16, TICK = 90;
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+let W, H;
+function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
 
-    function changerCouleur() {
-      const c = couleurs[Math.floor(Math.random() * couleurs.length)];
-      document.body.style.backgroundColor = c.valeur;
-      document.querySelector('h1').textContent = 'Fond : ' + c.nom + ' ' + (c.nom === 'bleu' ? '🔵' : '🟡');
+const idx = (x, y) => y * G + x;
+let players, me, over, acc = 0, lastT = 0, minimapDirty = true;
+const BOT_COLORS = ['#facc15', '#ef4444', '#22c55e', '#a855f7', '#f97316'];
+
+function mkPlayer(x, y, color, name, isBot){
+  const p = { x, y, px: x, py: y, dir: {x: 1, y: 0}, next: null, color, name, isBot, alive: true, trail: new Set(), terr: new Set(), respawn: 0 };
+  claimStart(p, x, y);
+  return p;
+}
+function claimStart(p, x, y){
+  p.terr.clear();
+  for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) p.terr.add(idx(x + dx, y + dy));
+}
+function farEnough(x, y){
+  for(const q of players){
+    if(!q.alive) continue;
+    if(Math.abs(q.x - x) < 16 && Math.abs(q.y - y) < 16) return false;
+  }
+  return true;
+}
+function respawnBot(p){
+  for(let i = 0; i < 60; i++){
+    const x = 8 + Math.floor(Math.random() * (G - 16)), y = 8 + Math.floor(Math.random() * (G - 16));
+    if(!farEnough(x, y)) continue;
+    p.x = p.px = x; p.y = p.py = y;
+    p.dir = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}][Math.floor(Math.random() * 4)];
+    p.next = null; p.alive = true; p.trail.clear(); claimStart(p, x, y);
+    minimapDirty = true;
+    return;
+  }
+  p.respawn = 20;
+}
+function reset(){
+  players = []; over = false; minimapDirty = true;
+  document.getElementById('over').style.display = 'none';
+  me = mkPlayer(50, 50, '#3b82f6', 'Toi', false);
+  players.push(me);
+  const spots = [[20, 20], [80, 20], [20, 80], [80, 80]];
+  for(let i = 0; i < 3; i++) players.push(mkPlayer(spots[i][0], spots[i][1], BOT_COLORS[i], 'Bot ' + (i + 1), true));
+  lastT = 0; acc = 0;
+  requestAnimationFrame(loop);
+}
+
+function kill(q){ die(q); }
+function die(p){
+  p.alive = false; p.trail.clear(); p.terr.clear(); minimapDirty = true;
+  if(p.isBot) p.respawn = 22;
+  else gameOver();
+}
+function gameOver(){
+  over = true;
+  const pct = (me.terr.size / (G * G) * 100).toFixed(1);
+  document.getElementById('final').textContent = 'Ton territoire : ' + pct + ' %';
+  document.getElementById('over').style.display = 'flex';
+}
+
+function capture(p){
+  let x0 = G, y0 = G, x1 = -1, y1 = -1;
+  for(const c of p.trail){
+    const x = c % G, y = (c - x) / G;
+    if(x < x0) x0 = x; if(x > x1) x1 = x;
+    if(y < y0) y0 = y; if(y > y1) y1 = y;
+  }
+  for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){
+    const c = idx(x, y);
+    if(!p.terr.has(c)){
+      p.terr.add(c);
+      for(const q of players) if(q !== p) q.terr.delete(c);
     }
+  }
+  p.trail.clear();
+  minimapDirty = true;
+}
 
-    document.getElementById('card').addEventListener('click', changerCouleur);
-    changerCouleur();
-  </script>
+function tick(){
+  for(const p of players){
+    if(!p.alive){ if(p.isBot && --p.respawn <= 0) respawnBot(p); continue; }
+    if(p.next && !(p.next.x === -p.dir.x && p.next.y === -p.dir.y)) p.dir = p.next;
+    p.next = null;
+    const nx = p.x + p.dir.x, ny = p.y + p.dir.y;
+    p.px = p.x; p.py = p.y;
+    let dead = false;
+    if(nx < 0 || ny < 0 || nx >= G || ny >= G) dead = true;
+    if(!dead){
+      const c = idx(nx, ny);
+      for(const q of players){
+        if(!q.alive) continue;
+        if(q.trail.has(c)){ if(q === p){ dead = true; break; } kill(q); }
+      }
+    }
+    if(!dead) for(const q of players){
+      if(q !== p && q.alive && q.x === nx && q.y === ny){ dead = true; kill(q); break; }
+    }
+    if(dead){ die(p); continue; }
+    p.x = nx; p.y = ny;
+    const c = idx(nx, ny);
+    if(p.terr.has(c)){ if(p.trail.size) capture(p); }
+    else p.trail.add(c);
+  }
+}
+
+function botThink(p){
+  if(p.trail.size === 0){
+    if(Math.random() < 0.08){
+      const dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].filter(d => !(d.x === -p.dir.x && d.y === -p.dir.y));
+      p.next = dirs[Math.floor(Math.random() * dirs.length)];
+    }
+    return;
+  }
+  let best = null, bd = 1e18;
+  for(const c of p.terr){
+    const x = c % G, y = (c - x) / G;
+    const d = (x - p.x) ** 2 + (y - p.y) ** 2;
+    if(d < bd){ bd = d; best = {x, y}; }
+  }
+  if(!best) return;
+  const opts = [];
+  if(best.x > p.x) opts.push({x: 1, y: 0}); else if(best.x < p.x) opts.push({x: -1, y: 0});
+  if(best.y > p.y) opts.push({x: 0, y: 1}); else if(best.y < p.y) opts.push({x: 0, y: -1});
+  opts.push(p.dir);
+  for(const d of opts){
+    if(d.x === -p.dir.x && d.y === -p.dir.y) continue;
+    const nx = p.x + d.x, ny = p.y + d.y;
+    if(nx < 1 || ny < 1 || nx >= G - 1 || ny >= G - 1) continue;
+    if(p.trail.has(idx(nx, ny))) continue;
+    p.next = d;
+    return;
+  }
+}
+
+function loop(t){
+  requestAnimationFrame(loop);
+  if(over) return;
+  if(!lastT) lastT = t;
+  acc += t - lastT; lastT = t;
+  while(acc > TICK){
+    acc -= TICK;
+    for(const p of players) if(p.isBot && p.alive) botThink(p);
+    tick();
+  }
+  draw(acc / TICK);
+}
+
+function draw(k){
+  ctx.fillStyle = '#f7f4ec';
+  ctx.fillRect(0, 0, W, H);
+  const mx = me.px + (me.x - me.px) * k, my = me.py + (me.y - me.py) * k;
+  let ox = W / 2 - (mx + 0.5) * CELL, oy = H / 2 - (my + 0.5) * CELL;
+  if(G * CELL > W) ox = Math.max(W - G * CELL, Math.min(0, ox));
+  if(G * CELL > H) oy = Math.max(H - G * CELL, Math.min(0, oy));
+  const x0 = Math.max(0, Math.floor(-ox / CELL)), x1 = Math.min(G - 1, Math.ceil((W - ox) / CELL));
+  const y0 = Math.max(0, Math.floor(-oy / CELL)), y1 = Math.min(G - 1, Math.ceil((H - oy) / CELL));
+
+  ctx.save();
+  ctx.translate(ox, oy);
+  ctx.strokeStyle = 'rgba(0,0,0,.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let x = x0; x <= x1 + 1; x++){ ctx.moveTo(x * CELL, y0 * CELL); ctx.lineTo(x * CELL, (y1 + 1) * CELL); }
+  for(let y = y0; y <= y1 + 1; y++){ ctx.moveTo(x0 * CELL, y * CELL); ctx.lineTo((x1 + 1) * CELL, y * CELL); }
+  ctx.stroke();
+
+  for(const p of players){
+    if(!p.alive) continue;
+    ctx.fillStyle = p.color + '55';
+    for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++)
+      if(p.terr.has(idx(x, y))) ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+    ctx.fillStyle = p.color + '99';
+    for(const c of p.trail){
+      const x = c % G, y = (c - x) / G;
+      if(x >= x0 && x <= x1 && y >= y0 && y <= y1) ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
+    }
+    const hx = (p.px + (p.x - p.px) * k + 0.5) * CELL, hy = (p.py + (p.y - p.py) * k + 0.5) * CELL;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(hx - CELL * 0.65, hy - CELL * 0.65, CELL * 1.3, CELL * 1.3);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(hx - CELL * 0.65, hy - CELL * 0.65, CELL * 1.3, CELL * 1.3);
+  }
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(0, 0, G * CELL, G * CELL);
+  ctx.restore();
+
+  drawMinimap();
+
+  const pct = me.alive ? (me.terr.size / (G * G) * 100) : 0;
+  document.getElementById('hud').textContent = pct.toFixed(1) + ' %';
+}
+
+const MS = 110;
+const mini = document.createElement('canvas');
+mini.width = G; mini.height = G;
+const mctx = mini.getContext('2d');
+function drawMinimap(){
+  if(minimapDirty){
+    mctx.fillStyle = '#ffffff';
+    mctx.fillRect(0, 0, G, G);
+    for(const p of players){
+      if(!p.alive) continue;
+      mctx.fillStyle = p.color;
+      for(const c of p.terr){
+        const x = c % G, y = (c - x) / G;
+        mctx.fillRect(x, y, 1, 1);
+      }
+    }
+    minimapDirty = false;
+  }
+  ctx.globalAlpha = 0.9;
+  ctx.drawImage(mini, 10, H - MS - 10, MS, MS);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = 'rgba(0,0,0,.4)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(10, H - MS - 10, MS, MS);
+  const s = MS / G;
+  for(const p of players){
+    if(!p.alive) continue;
+    ctx.fillStyle = p.color;
+    ctx.fillRect(10 + p.x * s - 1.5, H - MS - 10 + p.y * s - 1.5, 3.5, 3.5);
+    ctx.fillStyle = p.color + '88';
+    for(const c of p.trail){
+      const x = c % G, y = (c - x) / G;
+      ctx.fillRect(10 + x * s, H - MS - 10 + y * s, 1.2, 1.2);
+    }
+  }
+}
+
+const KEYS = {
+  ArrowUp: {x: 0, y: -1}, ArrowDown: {x: 0, y: 1}, ArrowLeft: {x: -1, y: 0}, ArrowRight: {x: 1, y: 0},
+  w: {x: 0, y: -1}, s: {x: 0, y: 1}, a: {x: -1, y: 0}, d: {x: 1, y: 0},
+  z: {x: 0, y: -1}, q: {x: -1, y: 0}
+};
+addEventListener('keydown', e => {
+  const d = KEYS[e.key] || KEYS[e.key.toLowerCase && e.key.toLowerCase()];
+  if(d && me && me.alive){ me.next = d; e.preventDefault(); }
+});
+let ts = null;
+addEventListener('touchstart', e => { ts = e.touches[0]; }, {passive: true});
+addEventListener('touchend', e => {
+  if(!ts || !me || !me.alive) return;
+  const dx = e.changedTouches[0].clientX - ts.clientX, dy = e.changedTouches[0].clientY - ts.clientY;
+  if(Math.abs(dx) > 18 || Math.abs(dy) > 18)
+    me.next = Math.abs(dx) > Math.abs(dy) ? {x: Math.sign(dx), y: 0} : {x: 0, y: Math.sign(dy)};
+  ts = null;
+}, {passive: true});
+document.getElementById('replay').addEventListener('click', reset);
+
+reset();
+</script>
 </body>
 </html>
