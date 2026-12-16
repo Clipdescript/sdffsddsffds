@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fond aléatoire</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      transition: background-color 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, sans-serif;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2rem 3rem;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    h1 { margin: 0 0 0.5rem; }
+    p { margin: 0; color: #555; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <h1>Fond aléatoire 🎨</h1>
+    <p>Cliquez pour changer la couleur</p>
+  </div>
+
+  <script>
+    const couleurs = [
+      { nom: 'bleu', valeur: '#3b82f6' },
+      { nom: 'jaune', valeur: '#facc15' }
+    ];
+
+    function changerCouleur() {
+      const c = couleurs[Math.floor(Math.random() * couleurs.length)];
+      document.body.style.backgroundColor = c.valeur;
+      document.querySelector('h1').textContent = 'Fond : ' + c.nom + ' ' + (c.nom === 'bleu' ? '🔵' : '🟡');
+    }
+
+    document.getElementById('card').addEventListener('click', changerCouleur);
+    changerCouleur();
+  </script>
+</body>
+</html>
