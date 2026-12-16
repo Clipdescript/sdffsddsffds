@@ -3,32 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CARVA — le réseau social des voitures</title>
+<title>KLAXO — le réseau social des voitures</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <span style="font-size:1.6rem">🚗</span>
-  <h1>CARVA</h1>
-  <span class="tag">le réseau social des voitures</span>
+  <div class="logo"><i class="fa-solid fa-car-side"></i></div>
+  <div class="brand">
+    <h1>KLAXO</h1>
+    <span class="tag">le réseau social des voitures</span>
+  </div>
 </header>
 <main>
   <section class="tab active" id="tab-fil">
     <div class="card">
-      <b>🛣️ Tendances de la route</b>
+      <b><i class="fa-solid fa-fire-flame-curved"></i> Tendances de la route</b>
       <div class="trend" id="trend" style="margin-top:8px"></div>
     </div>
     <div id="feed"></div>
-    <footer>CARVA — roulez prudents, klaxonnez contents 🚗</footer>
+    <footer>KLAXO — roulez prudents, klaxonnez contents</footer>
   </section>
 
   <section class="tab" id="tab-publier">
     <div class="card">
-      <div class="head"><div class="avatar">🚙</div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
+      <div class="head"><div class="avatar"><i class="fa-solid fa-car"></i></div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
       <textarea id="txt" maxlength="280" placeholder="Un mot de la route..."></textarea>
       <div class="row">
         <input id="plaque-in" placeholder="Ta plaque (ex. BB-2024-CB)">
-        <button id="publier">Publier 📢</button>
+        <button id="publier"><i class="fa-solid fa-paper-plane"></i> Publier</button>
       </div>
       <div class="row">
         <select id="dest">
@@ -40,7 +43,7 @@
 
   <section class="tab" id="tab-scoop">
     <div class="card">
-      <b>👥 Scoop — les communautés de la route</b>
+      <b><i class="fa-solid fa-users"></i> Scoop — les communautés de la route</b>
       <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Rejoins ton clan, klaxonne entre copains. Clique sur un groupe pour voir son fil.</div>
     </div>
     <div id="groupes"></div>
@@ -52,23 +55,23 @@
 
   <section class="tab" id="tab-top">
     <div class="card">
-      <b>🏆 Classement — les reines du klaxon</b>
-      <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Classement par klaxons 📢 reçus sur tous les posts.</div>
+      <b><i class="fa-solid fa-ranking-star"></i> Classement — les reines du klaxon</b>
+      <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Classement par klaxons reçus sur tous les posts.</div>
     </div>
     <div class="card"><div class="medals" id="top"></div></div>
   </section>
 
   <section class="tab" id="tab-profil">
     <div class="card">
-      <div class="head"><div class="avatar">🚙</div><div><b>Ta voiture</b><small><span class="plaque" id="plaque-vue">XX-000-XX</span></small></div></div>
+      <div class="head"><div class="avatar"><i class="fa-solid fa-car"></i></div><div><b>Ta voiture</b><small><span class="plaque" id="plaque-vue">XX-000-XX</span></small></div></div>
       <div class="stat">
         <div><b id="st-posts">0</b><small>posts</small></div>
-        <div><b id="st-klax">0</b><small>klaxons 📢</small></div>
+        <div><b id="st-klax">0</b><small>klaxons</small></div>
         <div><b id="st-grp">0</b><small>commus</small></div>
       </div>
       <div class="row">
         <input id="plaque-edit" placeholder="Nouvelle plaque..." maxlength="12">
-        <button id="plaque-save">Plaquer 🔧</button>
+        <button id="plaque-save"><i class="fa-solid fa-wrench"></i> Plaquer</button>
       </div>
     </div>
     <div id="mesposts"></div>
@@ -76,11 +79,11 @@
 </main>
 
 <nav>
-  <button data-tab="fil" class="on"><span class="ico">🏁</span>Fil</button>
-  <button data-tab="publier"><span class="ico">➕</span>Publier</button>
-  <button data-tab="scoop"><span class="ico">👥</span>Scoop</button>
-  <button data-tab="top"><span class="ico">🏆</span>Classement</button>
-  <button data-tab="profil"><span class="ico">🚗</span>Profil</button>
+  <button data-tab="fil" class="on"><i class="fa-solid fa-house"></i><span>Fil</span></button>
+  <button data-tab="scoop"><i class="fa-solid fa-users"></i><span>Scoop</span></button>
+  <button data-tab="publier" class="fab" aria-label="Publier"><i class="fa-solid fa-plus"></i></button>
+  <button data-tab="top"><i class="fa-solid fa-ranking-star"></i><span>Top</span></button>
+  <button data-tab="profil"><i class="fa-solid fa-car-side"></i><span>Profil</span></button>
 </nav>
 
 <script src="app.js"></script>

@@ -19,7 +19,7 @@ const SEED = [
 
 let posts = [], joined = [], plaque = 'XX-000-XX';
 try {
-  const d = JSON.parse(localStorage.getItem('carva-v1'));
+  const d = JSON.parse(localStorage.getItem('klaxo-v1'));
   if (d && Array.isArray(d.posts) && d.posts.length) {
     posts = d.posts;
     joined = Array.isArray(d.joined) ? d.joined : [];
@@ -28,7 +28,7 @@ try {
 } catch(e) {}
 if (!posts.length) { posts = SEED.map(p => ({...p, liked:false})); joined = ['old']; save(); }
 
-function save(){ localStorage.setItem('carva-v1', JSON.stringify({posts, joined, plaque})); }
+function save(){ localStorage.setItem('klaxo-v1', JSON.stringify({posts, joined, plaque})); }
 function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 function hashtags(t){
   return esc(t).replace(/#[\p{L}0-9_]+/gu, m => '<span style="color:#1d4ed8;font-weight:700">' + m + '</span>');
