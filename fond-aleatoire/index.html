@@ -4,18 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KLAXO — le réseau social des voitures</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
-  <div class="logo"><i class="fa-solid fa-car-side"></i></div>
+  <div class="logo"><span class="material-symbols-rounded">directions_car</span></div>
   <h1>KLAXO</h1>
 </header>
 <main>
   <section class="tab active" id="tab-fil">
+    <button class="btn-publier" id="go-publier"><span class="material-symbols-rounded">edit_square</span> Publier</button>
     <div class="card">
-      <b><i class="fa-solid fa-fire-flame-curved"></i> Tendances de la route</b>
+      <b><span class="msr">local_fire_department</span> Tendances de la route</b>
       <div class="trend" id="trend" style="margin-top:8px"></div>
     </div>
     <div id="feed"></div>
@@ -24,11 +25,11 @@
 
   <section class="tab" id="tab-publier">
     <div class="card">
-      <div class="head"><div class="avatar"><i class="fa-solid fa-car"></i></div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
+      <div class="head"><div class="avatar"><span class="material-symbols-rounded">directions_car</span></div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
       <textarea id="txt" maxlength="280" placeholder="Un mot de la route..."></textarea>
       <div class="row">
         <input id="plaque-in" placeholder="Ta plaque (ex. BB-2024-CB)">
-        <button id="publier"><i class="fa-solid fa-paper-plane"></i> Publier</button>
+        <button id="publier"><span class="msr">send</span> Publier</button>
       </div>
       <div class="row">
         <select id="dest">
@@ -40,7 +41,7 @@
 
   <section class="tab" id="tab-scoop">
     <div class="card">
-      <b><i class="fa-solid fa-users"></i> Scoop — les communautés de la route</b>
+      <b><span class="msr">groups</span> Scoop — les communautés de la route</b>
       <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Rejoins ton clan, klaxonne entre copains. Clique sur un groupe pour voir son fil.</div>
     </div>
     <div id="groupes"></div>
@@ -52,7 +53,7 @@
 
   <section class="tab" id="tab-top">
     <div class="card">
-      <b><i class="fa-solid fa-ranking-star"></i> Classement — les reines du klaxon</b>
+      <b><span class="msr">leaderboard</span> Classement — les reines du klaxon</b>
       <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Classement par klaxons reçus sur tous les posts.</div>
     </div>
     <div class="card"><div class="medals" id="top"></div></div>
@@ -60,7 +61,7 @@
 
   <section class="tab" id="tab-profil">
     <div class="card">
-      <div class="head"><div class="avatar"><i class="fa-solid fa-car"></i></div><div><b>Ta voiture</b><small><span class="plaque" id="plaque-vue">XX-000-XX</span></small></div></div>
+      <div class="head"><div class="avatar"><span class="material-symbols-rounded">sports_motorsports</span></div><div><b>Ta voiture</b><small><span class="plaque" id="plaque-vue">XX-000-XX</span></small></div></div>
       <div class="stat">
         <div><b id="st-posts">0</b><small>posts</small></div>
         <div><b id="st-klax">0</b><small>klaxons</small></div>
@@ -68,7 +69,7 @@
       </div>
       <div class="row">
         <input id="plaque-edit" placeholder="Nouvelle plaque..." maxlength="12">
-        <button id="plaque-save"><i class="fa-solid fa-wrench"></i> Plaquer</button>
+        <button id="plaque-save"><span class="msr">build</span> Plaquer</button>
       </div>
     </div>
     <div id="mesposts"></div>
@@ -76,11 +77,10 @@
 </main>
 
 <nav>
-  <button data-tab="fil" class="on"><span class="bubble"><svg class="sico" viewBox="0 0 100 44" aria-hidden="true"><path fill="currentColor" d="M4 34 C2 34 1 32 2 30 L8 24 C14 18 24 14 36 13 L58 13 C70 13 80 17 86 23 L95 27 C98 28 98 32 95 33 L4 34 Z"/><circle cx="26" cy="33" r="8" fill="currentColor"/><circle cx="26" cy="33" r="3.5" fill="#fff"/><circle cx="74" cy="33" r="8" fill="currentColor"/><circle cx="74" cy="33" r="3.5" fill="#fff"/></svg></span><span>Fil</span></button>
-  <button data-tab="scoop"><span class="bubble"><i class="fa-solid fa-users"></i></span><span>Scoop</span></button>
-  <button data-tab="publier" class="fab" aria-label="Publier"><i class="fa-solid fa-pen"></i></button>
-  <button data-tab="top"><span class="bubble"><i class="fa-solid fa-ranking-star"></i></span><span>Top</span></button>
-  <button data-tab="profil"><span class="bubble"><svg class="sico" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M32 8 C17 8 9 19 9 34 L9 46 C9 49 11 51 14 51 L27 51 C28 51 29 50.5 29.6 49.6 L33 44 L48 44 C51.3 44 54 41.3 54 38 L54 33 C54 18 46 8 32 8 Z M30 20 L44 20 C45.1 20 46 20.9 46 22 L46 30 C46 31.1 45.1 32 44 32 L30 32 C28.9 32 28 31.1 28 30 L28 22 C28 20.9 28.9 20 30 20 Z"/></svg></span><span>Profil</span></button>
+  <button data-tab="fil" class="on"><span class="bubble"><span class="material-symbols-rounded">directions_car</span></span><span>Fil</span></button>
+  <button data-tab="scoop"><span class="bubble"><span class="material-symbols-rounded">groups</span></span><span>Scoop</span></button>
+  <button data-tab="top"><span class="bubble"><span class="material-symbols-rounded">leaderboard</span></span><span>Top</span></button>
+  <button data-tab="profil"><span class="bubble"><span class="material-symbols-rounded">sports_motorsports</span></span><span>Profil</span></button>
 </nav>
 
 <script src="app.js"></script>

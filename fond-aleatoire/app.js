@@ -135,15 +135,16 @@ function renderProfil(){
 
 function renderAll(){ renderFeed(); renderGroups(); renderGrpFeed(); renderTop(); renderProfil(); }
 
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
-  b.classList.add('on');
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('tab-' + b.dataset.tab).classList.add('active');
-  if (b.dataset.tab === 'scoop' && !window.grpSel && joined.length) window.grpSel = joined[0];
+function showTab(name){
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+  if (name === 'scoop' && !window.grpSel && joined.length) window.grpSel = joined[0];
   renderGrpFeed();
   window.scrollTo({top: 0});
-});
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.getElementById('go-publier').onclick = () => showTab('publier');
 
 document.getElementById('tab-scoop').addEventListener('click', e => {
   const card = e.target.closest('.grp');
