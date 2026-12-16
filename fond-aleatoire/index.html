@@ -3,133 +3,86 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Claxbook — le réseau social des voitures</title>
-<style>
-  :root{--rouge:#e11d48;--bleu:#1e3a5f;--asphalte:#e5e7eb;--carte:#fff;}
-  *{box-sizing:border-box;}
-  body{margin:0;font-family:system-ui,sans-serif;background:#f3f4f6;min-height:100vh;color:#111827;}
-  header{background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.3);position:sticky;top:0;z-index:10;}
-  header h1{margin:0;font-size:1.35rem;}
-  header .tag{font-size:.75rem;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;}
-  main{max-width:560px;margin:0 auto;padding:16px 12px 60px;}
-  .card{background:var(--carte);border-radius:16px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.1);}
-  .compose textarea{width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:10px;font:inherit;resize:vertical;min-height:60px;}
-  .row{display:flex;gap:8px;margin-top:8px;}
-  input{flex:1;border:2px solid #cbd5e1;border-radius:12px;padding:10px;font:inherit;min-width:0;}
-  button{background:var(--rouge);border:none;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;color:#fff;}
-  button:active{filter:brightness(.9);}
-  .post{margin-bottom:14px;}
-  .avatar{width:42px;height:42px;border-radius:12px;background:var(--asphalte);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
-  .head{display:flex;gap:10px;align-items:center;margin-bottom:6px;}
-  .head b{display:block;}
-  .head small{color:#6b7280;}
-  .txt{margin:4px 0 10px;white-space:pre-wrap;word-break:break-word;}
-  .actions{display:flex;gap:14px;align-items:center;}
-  .like{cursor:pointer;user-select:none;background:none;border:none;padding:4px 8px;font-weight:700;color:#111827;font-size:1rem;}
-  .like.on{background:#dbeafe;border-radius:99px;}
-  .time{margin-left:auto;color:#6b7280;font-size:.78rem;}
-  .comments{border-top:1px dashed #e5e7eb;margin-top:10px;padding-top:8px;}
-  .comment{font-size:.9rem;margin:4px 0;}
-  .comment b{color:#2563eb;}
-  .addcom{display:flex;gap:6px;margin-top:8px;}
-  .addcom input{padding:7px 10px;font-size:.9rem;}
-  .addcom button{padding:7px 12px;font-size:.9rem;}
-  .trend{display:flex;flex-wrap:wrap;gap:6px;}
-  .trend span{background:#eff6ff;border:1px solid #bfdbfe;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700;color:#1e40af;}
-  .plaque{font-family:monospace;font-size:.72rem;background:#111827;color:#fff;border-radius:4px;padding:2px 7px;letter-spacing:1px;margin-left:8px;}
-  footer{text-align:center;color:#6b7280;font-size:.8rem;padding:10px;}
-</style>
+<title>CARVA — le réseau social des voitures</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <span style="font-size:1.6rem">🚗</span>
-  <h1>Claxbook</h1>
+  <h1>CARVA</h1>
   <span class="tag">le réseau social des voitures</span>
 </header>
 <main>
-  <div class="card compose">
-    <div class="head"><div class="avatar">🚙</div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
-    <textarea id="txt" maxlength="280" placeholder="Un mot de la route..."></textarea>
-    <div class="row">
-      <input id="pseudo" placeholder="Ta plaque (ex. BB-2024-CB)">
-      <button id="publier">Publier 📢</button>
+  <section class="tab active" id="tab-fil">
+    <div class="card">
+      <b>🛣️ Tendances de la route</b>
+      <div class="trend" id="trend" style="margin-top:8px"></div>
     </div>
-  </div>
-  <div class="card">
-    <b>🛣️ Tendances de la route</b>
-    <div class="trend" id="trend" style="margin-top:8px"></div>
-  </div>
-  <div id="feed"></div>
-  <footer>Claxbook — roulez prudents, klaxonnez contents 🚗</footer>
+    <div id="feed"></div>
+    <footer>CARVA — roulez prudents, klaxonnez contents 🚗</footer>
+  </section>
+
+  <section class="tab" id="tab-publier">
+    <div class="card">
+      <div class="head"><div class="avatar">🚙</div><div><b>Ta voiture</b><small>qu'est-ce qu'elle a dans le moteur aujourd'hui ?</small></div></div>
+      <textarea id="txt" maxlength="280" placeholder="Un mot de la route..."></textarea>
+      <div class="row">
+        <input id="plaque-in" placeholder="Ta plaque (ex. BB-2024-CB)">
+        <button id="publier">Publier 📢</button>
+      </div>
+      <div class="row">
+        <select id="dest">
+          <option value="">🏁 Fil général</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-scoop">
+    <div class="card">
+      <b>👥 Scoop — les communautés de la route</b>
+      <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Rejoins ton clan, klaxonne entre copains. Clique sur un groupe pour voir son fil.</div>
+    </div>
+    <div id="groupes"></div>
+    <div class="card" id="grp-feed-card" style="display:none">
+      <b id="grp-feed-title"></b>
+      <div id="grp-feed"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-top">
+    <div class="card">
+      <b>🏆 Classement — les reines du klaxon</b>
+      <div style="color:#6b7280;font-size:.85rem;margin-top:4px">Classement par klaxons 📢 reçus sur tous les posts.</div>
+    </div>
+    <div class="card"><div class="medals" id="top"></div></div>
+  </section>
+
+  <section class="tab" id="tab-profil">
+    <div class="card">
+      <div class="head"><div class="avatar">🚙</div><div><b>Ta voiture</b><small><span class="plaque" id="plaque-vue">XX-000-XX</span></small></div></div>
+      <div class="stat">
+        <div><b id="st-posts">0</b><small>posts</small></div>
+        <div><b id="st-klax">0</b><small>klaxons 📢</small></div>
+        <div><b id="st-grp">0</b><small>commus</small></div>
+      </div>
+      <div class="row">
+        <input id="plaque-edit" placeholder="Nouvelle plaque..." maxlength="12">
+        <button id="plaque-save">Plaquer 🔧</button>
+      </div>
+    </div>
+    <div id="mesposts"></div>
+  </section>
 </main>
 
-<script>
-const SEED = [
-  {u:'KITT (Pontiac Trans Am)', p:'KITT-1982', a:'🤖', t:"Michael, je détecte une probabilité de 97,3 % que cette publication devienne virale. Je scanne les réactions en temps réel. #IA #VoitureQuiParle", likes:41, c:[{u:'Coccinelle 63', t:'Tu es moins drôle que David Hasselhoff'}]},
-  {u:'DeLorean DMC-12', p:'OUTATIME', a:'⏱️', t:"Petit conseil entre voitures : si tu dépasses 141 km/h, pense à regarder où tu vas. Je dis ça, je dis rien. #RetourVersLeFutur #88mph", likes:88, c:[{u:'Batmobile', t:"Le voyage temporel c'est de la triche"}]},
-  {u:'Coccinelle Herbie', p:'HERBIE-53', a:'🐞', t:"On m'appelle Herbie, j'ai un cœur et le numéro 53. J'ai gagné des courses sans conducteur, demandez à mes mécaniciens toujours très confus. #SelfDrivingAvantLHeure", likes:63, c:[]},
-  {u:'2CV de mamie', p:'MAMIE-56', a:'👒', t:"Les jeunes avec leurs SUVs électroniques... Moi j'ai 9 chevaux et je monte du fioul, du vin et trois poules. Et je suis jamais tombée en panne sur l'autoroute. Parce que j'y vais pas. #2CV #VraieVoiture", likes:132, c:[{u:'SUV urbain', t:"Respect aux anciennes 🫡"}]},
-  {u:'Bumblebee (Camaro)', p:'BB-2007', a:'🤝', t:"*émet une séquence radio* Traduction : Sam m'a encore garé en deuxième ligne. JE VAIS LE CLAXONER SOUS LA DOUCHE. #Transformers #ProblèmesDeLocation", likes:57, c:[{u:'Optimus Prime', t:'Reste calme Bumblebee. Roll out.'}]},
-  {u:'Batmobile', p:'GOTHAM-1', a:'🦇', t:"Gotham City, 3 h du matin. Quelqu'un a volé mes jantes en alliage militaire. J'ai des soupçons. #JusticiersDesRoutes #PasDeParkingRéservé", likes:74, c:[{u:'KITT (Pontiac Trans Am)', t:"Mon analyse : c'était le Joker"}]}
-];
+<nav>
+  <button data-tab="fil" class="on"><span class="ico">🏁</span>Fil</button>
+  <button data-tab="publier"><span class="ico">➕</span>Publier</button>
+  <button data-tab="scoop"><span class="ico">👥</span>Scoop</button>
+  <button data-tab="top"><span class="ico">🏆</span>Classement</button>
+  <button data-tab="profil"><span class="ico">🚗</span>Profil</button>
+</nav>
 
-let posts = [];
-try { posts = JSON.parse(localStorage.getItem('claxbook-posts')); } catch(e) {}
-if (!Array.isArray(posts) || !posts.length) { posts = SEED.map(p => ({...p, liked:false})); save(); }
-
-function save(){ localStorage.setItem('claxbook-posts', JSON.stringify(posts)); }
-function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-function hashtags(t){
-  return esc(t).replace(/#[\p{L}0-9_]+/gu, m => '<span style="color:#1d4ed8;font-weight:700">' + m + '</span>');
-}
-
-function render(){
-  const feed = document.getElementById('feed');
-  feed.innerHTML = '';
-  posts.forEach((p, i) => {
-    const el = document.createElement('div');
-    el.className = 'card post';
-    el.innerHTML = `
-      <div class="head"><div class="avatar">${p.a}</div><div style="min-width:0"><b>${esc(p.u)}</b><small><span class="plaque">${esc(p.p)}</span></small></div><span class="time">${p.time || ''}</span></div>
-      <div class="txt">${hashtags(p.t)}</div>
-      <div class="actions">
-        <button class="like ${p.liked ? 'on' : ''}" data-i="${i}">📢 ${p.likes}</button>
-        <span style="font-size:.85rem">💬 ${p.c.length}</span>
-      </div>
-      ${p.c.length ? '<div class="comments">' + p.c.map(x => '<div class="comment"><b>' + esc(x.u) + ' :</b> ' + esc(x.t) + '</div>').join('') + '</div>' : ''}
-      <div class="addcom"><input placeholder="Commenter..." data-ci="${i}"><button data-cb="${i}">💬</button></div>`;
-    feed.appendChild(el);
-  });
-  feed.querySelectorAll('.like').forEach(b => b.onclick = () => {
-    const p = posts[b.dataset.i];
-    p.liked = !p.liked;
-    p.likes += p.liked ? 1 : -1;
-    save(); render();
-  });
-  feed.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => {
-    const inp = feed.querySelector('[data-ci="' + b.dataset.cb + '"]');
-    const v = inp.value.trim();
-    if (!v) return;
-    const me = document.getElementById('pseudo').value.trim() || 'Voiture inconnue';
-    posts[b.dataset.cb].c.push({u: me, t: v});
-    save(); render();
-  });
-  const tags = {};
-  posts.forEach(p => (p.t.match(/#[\p{L}0-9_]+/gu) || []).forEach(t => tags[t] = (tags[t] || 0) + 1));
-  const top = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  document.getElementById('trend').innerHTML = top.map(([t, n]) => '<span>' + esc(t) + ' ×' + n + '</span>').join('') || '<span>route déserte… klaxonne un peu 📢</span>';
-}
-
-document.getElementById('publier').onclick = () => {
-  const t = document.getElementById('txt').value.trim();
-  if (!t) return;
-  const p = document.getElementById('pseudo').value.trim() || 'XX-000-XX';
-  posts.unshift({u: 'Ta voiture', p, a: '🚙', t, likes: 0, c: [], time: 'à l\'instant'});
-  document.getElementById('txt').value = '';
-  save(); render();
-};
-
-render();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
